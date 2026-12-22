@@ -438,6 +438,14 @@ One-time code that links a Telegram chat to the client.
 
 ![Telegram linking code](docs/screenshots/credit-06-telegram-link.png)
 
+Once the client has sent the code to the bot, the page confirms that the chat is linked.
+
+![Telegram account linked](docs/screenshots/telegram-01-linked.png)
+
+The client then submits a request in Telegram with `/credit`: amount, duration, summary, and confirmation with `oui`.
+
+![Credit request in Telegram](docs/screenshots/telegram-02-credit-request.png)
+
 The advisor sees the requests of every client.
 
 ![Advisor request list](docs/screenshots/credit-07-advisor-requests.png)
