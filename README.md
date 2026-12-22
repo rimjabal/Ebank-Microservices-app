@@ -139,6 +139,56 @@ Screenshots are captured from the running application and stored in [`docs/scree
 
 ![Account API documentation](docs/screenshots/ebank-swagger.png)
 
+### Credit requests
+
+Sign-in through Keycloak (OpenID Connect).
+
+![Keycloak login](docs/screenshots/credit-01-login.png)
+
+Client space after login.
+
+![Client home page](docs/screenshots/credit-02-client-home.png)
+
+The client enters the amount and the duration.
+
+![New credit request form](docs/screenshots/credit-03-new-request.png)
+
+Summary to confirm before the request is sent.
+
+![Request summary](docs/screenshots/credit-04-confirmation.png)
+
+The request is saved with its reference and the status *En attente*.
+
+![Request saved](docs/screenshots/credit-05-submitted.png)
+
+One-time code that links a Telegram chat to the client.
+
+![Telegram linking code](docs/screenshots/credit-06-telegram-link.png)
+
+The advisor sees the requests of every client.
+
+![Advisor request list](docs/screenshots/credit-07-advisor-requests.png)
+
+A reason is mandatory to refuse a request.
+
+![Refusing a request](docs/screenshots/credit-08-advisor-decision.png)
+
+The client sees both decisions and is notified.
+
+![Client notifications](docs/screenshots/credit-09-client-notifications.png)
+
+Pending, accepted and refused requests, with the average decision time.
+
+![Advisor dashboard](docs/screenshots/credit-10-advisor-dashboard.png)
+
+Bank operations aggregated with Kafka Streams.
+
+![Real-time operations](docs/screenshots/credit-11-realtime-analytics.png)
+
+REST API of `credit-service`.
+
+![Credit API documentation](docs/screenshots/credit-12-swagger.png)
+
 ---
 
 ## Prerequisites
