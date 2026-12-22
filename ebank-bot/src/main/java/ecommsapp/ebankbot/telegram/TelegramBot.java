@@ -1,6 +1,7 @@
 package ecommsapp.ebankbot.telegram;
 
 import ecommsapp.ebankbot.agents.EbankAiAgent;
+import ecommsapp.ebankbot.credit.CreditRequestFlow;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -15,6 +16,7 @@ import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class TelegramBot extends TelegramLongPollingBot {
@@ -22,10 +24,15 @@ public class TelegramBot extends TelegramLongPollingBot {
     @Value("${telegram.token}")
     private String telegramBotToken;
 
-    private final EbankAiAgent aiAgent;
+    @Value("${telegram.username}")
+    private String telegramBotUsername;
 
-    public TelegramBot(EbankAiAgent aiAgent) {
+    private final EbankAiAgent aiAgent;
+    private final CreditRequestFlow creditRequestFlow;
+
+    public TelegramBot(EbankAiAgent aiAgent, CreditRequestFlow creditRequestFlow) {
         this.aiAgent = aiAgent;
+        this.creditRequestFlow = creditRequestFlow;
     }
 
     @PostConstruct
@@ -58,8 +65,16 @@ public class TelegramBot extends TelegramLongPollingBot {
         }
 
         try {
+            // Credit deposits are handled by a deterministic state machine: the MCP tool is called
+            // only after an explicit confirmation, never merely because the LLM decided to.
+            Optional<String> creditAnswer = creditRequestFlow.handle(chatId, query);
+            if (creditAnswer.isPresent()) {
+                sendTextMessage(chatId, creditAnswer.get());
+                return;
+            }
+
             sendTypingAction(chatId);
-            String answer = aiAgent.chat(String.valueOf(chatId), query);
+            String answer = aiAgent.chat(query, String.valueOf(chatId));
             sendTextMessage(chatId, answer);
         } catch (Exception e) {
             throw new RuntimeException("Error handling Telegram update", e);
@@ -68,7 +83,7 @@ public class TelegramBot extends TelegramLongPollingBot {
 
     @Override
     public String getBotUsername() {
-        return "ebankBot";
+        return telegramBotUsername;
     }
 
     @Override

@@ -18,6 +18,13 @@ spring:
                 allowed-methods: "*"
                 allowed-headers: "*"
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/ebank-realm
+          jwk-set-uri: http://localhost:8080/realms/ebank-realm/protocol/openid-connect/certs
+
 eureka:
   client:
     service-url:

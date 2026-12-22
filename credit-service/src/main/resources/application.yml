@@ -1,0 +1,59 @@
+server:
+  port: 8059
+  error:
+    include-message: always   # lets Angular show "Un motif est obligatoire..." and similar reasons
+
+spring:
+  web:
+    error:
+      include-message: always   # same setting under its Spring Boot 4 name
+  application:
+    name: credit-service
+  datasource:
+    url: jdbc:h2:mem:credits-db
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+  ai:
+    mcp:
+      server:
+        protocol: streamable
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Tokens are issued by the Keycloak realm started with docker compose.
+          issuer-uri: http://localhost:8080/realms/ebank-realm
+          jwk-set-uri: http://localhost:8080/realms/ebank-realm/protocol/openid-connect/certs
+  kafka:
+    bootstrap-servers: localhost:9092
+    admin:
+      # Do not hold start-up for long when the broker is not running yet.
+      operation-timeout: 5s
+      close-timeout: 5s
+    consumer:
+      group-id: credit-notifications
+      auto-offset-reset: earliest
+    producer:
+      properties:
+        # Fail fast when the broker is down: a decision must never hang on Kafka.
+        max.block.ms: 3000
+        request.timeout.ms: 3000
+        delivery.timeout.ms: 6000
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+ebank:
+  security:
+    # The E-Bank customer id normally comes from the "customer_id" claim of the token
+    # (Keycloak user attribute "customerId"). This map is only a fallback for the demo
+    # users if that claim is missing.
+    customer-ids:
+      client1: 1
+      client2: 2

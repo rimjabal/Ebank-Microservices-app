@@ -1,0 +1,114 @@
+{
+  "realm": "ebank-realm",
+  "displayName": "E-Bank",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      { "name": "CLIENT", "description": "Bank customer: deposits credit requests and reads only his own" },
+      { "name": "CONSEILLER", "description": "Advisor: reads and processes all requests, accesses the dashboards" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ebank-angular",
+      "name": "E-Bank Angular SPA",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "http://localhost:4200",
+      "redirectUris": ["http://localhost:4200/*"],
+      "webOrigins": ["http://localhost:4200"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "customer_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "customerId",
+            "claim.name": "customer_id",
+            "jsonType.label": "long",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "username",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "username",
+            "claim.name": "preferred_username",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "client1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Marouane",
+      "lastName": "Client",
+      "email": "marouane@gmail.com",
+      "attributes": { "customerId": ["1"] },
+      "credentials": [{ "type": "password", "value": "1234", "temporary": false }],
+      "realmRoles": ["CLIENT"]
+    },
+    {
+      "username": "client2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Rim",
+      "lastName": "Client",
+      "email": "rim@gmail.com",
+      "attributes": { "customerId": ["2"] },
+      "credentials": [{ "type": "password", "value": "1234", "temporary": false }],
+      "realmRoles": ["CLIENT"]
+    },
+    {
+      "username": "conseiller1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Yasmine",
+      "lastName": "Conseiller",
+      "email": "conseiller1@ebank.local",
+      "credentials": [{ "type": "password", "value": "1234", "temporary": false }],
+      "realmRoles": ["CONSEILLER"]
+    }
+  ]
+}

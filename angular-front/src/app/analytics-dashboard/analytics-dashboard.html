@@ -1,0 +1,149 @@
+<div class="container-fluid p-4">
+  <div class="d-flex justify-content-between align-items-center">
+    <h3 class="mb-0">Opérations bancaires en temps réel</h3>
+    @if (summary(); as s) {
+      <span class="badge" [class.text-bg-success]="s.streamsState === 'RUNNING'"
+            [class.text-bg-secondary]="s.streamsState !== 'RUNNING'">
+        Kafka Streams : {{ s.streamsState }} · mis à jour à {{ s.generatedAt | ldt: 'HH:mm:ss' }}
+      </span>
+    }
+  </div>
+  <p class="text-muted">
+    Chaque opération enregistrée par ebank-service est publiée dans Kafka ; analytics-service l'agrège
+    avec Kafka Streams. Cette page s'actualise toute seule.
+  </p>
+
+  <!-- Record an operation -->
+  <div class="card card-body mb-4">
+    <h6>Enregistrer une opération</h6>
+    <form class="row g-2 align-items-end" (ngSubmit)="recordOperation()">
+      <div class="col-md-4">
+        <label class="form-label" for="account">Compte</label>
+        <select id="account" name="account" class="form-select" [(ngModel)]="accountId">
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id">{{ account.id }} (client {{ account.customerId }})</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label" for="type">Type</label>
+        <select id="type" name="type" class="form-select" [(ngModel)]="type">
+          <option value="CREDIT">Crédit</option>
+          <option value="DEBIT">Débit</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label" for="amount">Montant</label>
+        <input id="amount" name="amount" type="number" class="form-control" min="0.01" step="0.01" [(ngModel)]="amount">
+      </div>
+      <div class="col-md-4">
+        <button class="btn btn-primary" type="submit" [disabled]="sending() || !accountId || !amount">Enregistrer</button>
+        <button class="btn btn-outline-secondary ms-1" type="button" [disabled]="sending()" (click)="recordRandomOperation()">
+          <i class="bi bi-shuffle"></i> Opération aléatoire
+        </button>
+      </div>
+    </form>
+    @if (operationError()) {
+      <div class="alert alert-danger mt-3 mb-0">{{ operationError() }}</div>
+    }
+    @if (operationInfo()) {
+      <div class="alert alert-success mt-3 mb-0">{{ operationInfo() }}</div>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (summary(); as s) {
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="fs-6">Nombre d'opérations</div>
+            <div class="display-6">{{ s.operationCount }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card text-bg-danger h-100">
+          <div class="card-body">
+            <div class="fs-6">Débits cumulés</div>
+            <div class="display-6">{{ s.totalDebits | number: '1.2-2' }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card text-bg-success h-100">
+          <div class="card-body">
+            <div class="fs-6">Crédits cumulés</div>
+            <div class="display-6">{{ s.totalCredits | number: '1.2-2' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <h5>Par compte</h5>
+        @if (s.accounts.length === 0) {
+          <p class="text-muted">Aucune opération traitée pour le moment.</p>
+        } @else {
+          <table class="table table-sm align-middle">
+            <thead>
+            <tr>
+              <th>Compte</th>
+              <th class="text-end">Opérations</th>
+              <th class="text-end">Débits</th>
+              <th class="text-end">Crédits</th>
+              <th>Dernière opération</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (a of s.accounts; track a.accountId) {
+                <tr>
+                  <td>{{ label(a.accountId) }}</td>
+                  <td class="text-end">{{ a.operationCount }}</td>
+                  <td class="text-end">{{ a.totalDebits | number: '1.2-2' }} <span class="text-muted">({{ a.debitCount }})</span></td>
+                  <td class="text-end">{{ a.totalCredits | number: '1.2-2' }} <span class="text-muted">({{ a.creditCount }})</span></td>
+                  <td>{{ a.lastOperationAt | ldt: 'HH:mm:ss' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+      <div class="col-lg-6">
+        <h5>Par compte et par période <small class="text-muted">(fenêtres de {{ s.windowSeconds }} s, 30 dernières minutes)</small></h5>
+        @if (s.windows.length === 0) {
+          <p class="text-muted">Aucune opération sur les 30 dernières minutes.</p>
+        } @else {
+          <table class="table table-sm align-middle">
+            <thead>
+            <tr>
+              <th>Période</th>
+              <th>Compte</th>
+              <th class="text-end">Opérations</th>
+              <th class="text-end">Débits</th>
+              <th class="text-end">Crédits</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (w of s.windows; track w.accountId + '-' + w.windowStart) {
+                <tr>
+                  <td>{{ w.windowStart | ldt: 'HH:mm:ss' }} → {{ w.windowEnd | ldt: 'HH:mm:ss' }}</td>
+                  <td>{{ label(w.accountId) }}</td>
+                  <td class="text-end">{{ w.operationCount }}</td>
+                  <td class="text-end">{{ w.totalDebits | number: '1.2-2' }}</td>
+                  <td class="text-end">{{ w.totalCredits | number: '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+  } @else if (!error()) {
+    <div class="spinner-border" role="status"><span class="visually-hidden">Chargement...</span></div>
+  }
+</div>

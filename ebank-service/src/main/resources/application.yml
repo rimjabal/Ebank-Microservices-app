@@ -1,7 +1,12 @@
 server:
   port: 8057
+  error:
+    include-message: always
 
 spring:
+  web:
+    error:
+      include-message: always   # same setting under its Spring Boot 4 name
   application:
     name: ebank-service
   datasource:
@@ -16,6 +21,24 @@ spring:
     mcp:
       server:
         protocol: streamable
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/ebank-realm
+          jwk-set-uri: http://localhost:8080/realms/ebank-realm/protocol/openid-connect/certs
+  kafka:
+    bootstrap-servers: localhost:9092
+    admin:
+      # Do not hold start-up for long when the broker is not running yet.
+      operation-timeout: 5s
+      close-timeout: 5s
+    producer:
+      properties:
+        # Fail fast when the broker is down: recording an operation must never hang on Kafka.
+        max.block.ms: 3000
+        request.timeout.ms: 3000
+        delivery.timeout.ms: 6000
 
 eureka:
   client:
@@ -27,4 +50,3 @@ management:
     web:
       exposure:
         include: "*"
-

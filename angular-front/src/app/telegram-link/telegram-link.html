@@ -1,0 +1,45 @@
+<div class="container py-4" style="max-width: 720px">
+  <h3><i class="bi bi-telegram"></i> Lier mon compte Telegram</h3>
+  <p class="text-muted">
+    Pour déposer une demande de crédit depuis le chatbot Telegram, associez d'abord votre chat à votre
+    identité E-Bank. Le code ci-dessous prouve que la personne dans le chat est bien vous.
+  </p>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (status(); as s) {
+    @if (s.linked) {
+      <div class="alert alert-success">
+        <i class="bi bi-check-circle"></i>
+        Compte Telegram associé (chat <code>{{ s.telegramChatId }}</code>) depuis le {{ s.linkedAt | ldt: 'dd/MM/yyyy HH:mm' }}.
+        Vous pouvez envoyer <code>/credit</code> au bot.
+      </div>
+    } @else {
+      <div class="alert alert-warning">Aucun compte Telegram n'est encore associé.</div>
+    }
+  }
+
+  <div class="card card-body">
+    <ol class="mb-3">
+      <li>Cliquez sur « Générer un code ».</li>
+      <li>Ouvrez la conversation avec le bot E-Bank dans Telegram.</li>
+      <li>Envoyez la commande affichée. Le code est valable 10 minutes et ne sert qu'une fois.</li>
+    </ol>
+
+    <div>
+      <button class="btn btn-primary" type="button" [disabled]="generating()" (click)="generate()">
+        Générer un code
+      </button>
+    </div>
+
+    @if (code(); as c) {
+      <div class="mt-3 p-3 bg-light border rounded text-center">
+        <div class="text-muted small">À envoyer au bot Telegram</div>
+        <div class="fs-3 font-monospace">/link {{ c.code }}</div>
+        <div class="text-muted small">Expire le {{ c.expiresAt | ldt: 'dd/MM/yyyy HH:mm' }}</div>
+      </div>
+    }
+  </div>
+</div>

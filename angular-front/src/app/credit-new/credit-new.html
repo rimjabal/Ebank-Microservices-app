@@ -1,0 +1,59 @@
+<div class="container py-4" style="max-width: 640px">
+  <h3>Nouvelle demande de crédit</h3>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @switch (step()) {
+    @case ('form') {
+      <form class="card card-body" (ngSubmit)="review()">
+        <div class="mb-3">
+          <label class="form-label" for="amount">Montant souhaité (MAD)</label>
+          <input id="amount" name="amount" type="number" class="form-control" min="1" step="0.01"
+                 [(ngModel)]="amount" required placeholder="ex : 15000">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="duration">Durée (mois)</label>
+          <input id="duration" name="duration" type="number" class="form-control" min="1" max="360" step="1"
+                 [(ngModel)]="durationMonths" required placeholder="ex : 24">
+          <div class="form-text">Entre 1 et 360 mois.</div>
+        </div>
+        <button class="btn btn-primary" type="submit" [disabled]="!valid">Continuer</button>
+      </form>
+    }
+    @case ('confirm') {
+      <div class="card card-body">
+        <h5>Récapitulatif</h5>
+        <dl class="row mb-3">
+          <dt class="col-5">Montant</dt>
+          <dd class="col-7">{{ amount | number: '1.2-2' }} MAD</dd>
+          <dt class="col-5">Durée</dt>
+          <dd class="col-7">{{ durationMonths }} mois</dd>
+        </dl>
+        <p>Confirmez-vous le dépôt de cette demande ?</p>
+        <div class="d-flex gap-2">
+          <button class="btn btn-success" type="button" [disabled]="sending()" (click)="confirm()">
+            Confirmer le dépôt
+          </button>
+          <button class="btn btn-outline-secondary" type="button" [disabled]="sending()" (click)="back()">
+            Modifier
+          </button>
+        </div>
+      </div>
+    }
+    @case ('done') {
+      @if (created(); as request) {
+        <div class="alert alert-success">
+          <h5 class="alert-heading"><i class="bi bi-check-circle"></i> Demande enregistrée</h5>
+          <p class="mb-1">Référence : <strong>{{ request.reference }}</strong></p>
+          <p class="mb-0">Statut : En attente</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a class="btn btn-primary" routerLink="/credit/mine">Voir mes demandes</a>
+          <button class="btn btn-outline-secondary" type="button" (click)="reset()">Nouvelle demande</button>
+        </div>
+      }
+    }
+  }
+</div>

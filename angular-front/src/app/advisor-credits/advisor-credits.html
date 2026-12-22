@@ -1,0 +1,104 @@
+<div class="container-fluid p-4">
+  <h3>Demandes de crédit</h3>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+  @if (info()) {
+    <div class="alert alert-success">{{ info() }}</div>
+  }
+
+  @if (selected(); as current) {
+    <div class="card mb-3" [class.border-success]="current.decision === 'ACCEPTEE'"
+         [class.border-danger]="current.decision === 'REFUSEE'">
+      <div class="card-body">
+        <h5 class="card-title">
+          {{ current.decision === 'ACCEPTEE' ? 'Accepter' : 'Refuser' }} la demande
+          <code>{{ current.request.reference }}</code>
+        </h5>
+        <p class="mb-2">
+          Client n° {{ current.request.customerId }} ·
+          {{ current.request.amount | number: '1.2-2' }} MAD sur {{ current.request.durationMonths }} mois
+        </p>
+        <div class="mb-3">
+          <label class="form-label" for="motif">
+            Motif {{ current.decision === 'REFUSEE' ? '(obligatoire)' : '(facultatif)' }}
+          </label>
+          <textarea id="motif" name="motif" class="form-control" rows="2" [(ngModel)]="motif"></textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn" [class.btn-success]="current.decision === 'ACCEPTEE'"
+                  [class.btn-danger]="current.decision === 'REFUSEE'" [disabled]="busy()" (click)="submit()">
+            Confirmer la décision
+          </button>
+          <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="cancel()">Annuler</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (requests(); as list) {
+    @if (list.length === 0) {
+      <div class="alert alert-info">Aucune demande pour le moment.</div>
+    } @else {
+      <table class="table table-hover align-middle">
+        <thead>
+        <tr>
+          <th>Référence</th>
+          <th>Client</th>
+          <th>Canal</th>
+          <th class="text-end">Montant</th>
+          <th class="text-end">Durée</th>
+          <th>Déposée le</th>
+          <th>Statut</th>
+          <th>Décision</th>
+          <th></th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (r of list; track r.reference) {
+            <tr>
+              <td><code>{{ r.reference }}</code></td>
+              <td>n° {{ r.customerId }}</td>
+              <td>
+                @if (r.channel === 'TELEGRAM') {
+                  <i class="bi bi-telegram"></i> Telegram
+                } @else {
+                  <i class="bi bi-window"></i> Angular
+                }
+              </td>
+              <td class="text-end">{{ r.amount | number: '1.2-2' }}</td>
+              <td class="text-end">{{ r.durationMonths }} mois</td>
+              <td>{{ r.createdAt | ldt: 'dd/MM/yyyy HH:mm' }}</td>
+              <td><span class="badge" [class]="badges[r.status]">{{ labels[r.status] }}</span></td>
+              <td>
+                @if (r.decidedAt) {
+                  {{ r.decidedAt | ldt: 'dd/MM/yyyy HH:mm' }}
+                  @if (r.decidedBy) {
+                    par {{ r.decidedBy }}
+                  }
+                  @if (r.decisionReason) {
+                    <div class="small text-muted">Motif : {{ r.decisionReason }}</div>
+                  }
+                }
+              </td>
+              <td class="text-end text-nowrap">
+                @if (r.status === 'EN_ATTENTE') {
+                  <button type="button" class="btn btn-sm btn-success me-1" (click)="open(r, 'ACCEPTEE')">Accepter</button>
+                  <button type="button" class="btn btn-sm btn-danger" (click)="open(r, 'REFUSEE')">Refuser</button>
+                } @else {
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="replay(r)"
+                          title="Renvoie le même événement de décision pour montrer qu'il n'y a pas de doublon">
+                    <i class="bi bi-arrow-repeat"></i> Rejouer l'événement
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  } @else if (!error()) {
+    <div class="spinner-border" role="status"><span class="visually-hidden">Chargement...</span></div>
+  }
+</div>

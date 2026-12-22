@@ -1,0 +1,85 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Mes demandes de crédit</h3>
+    <a class="btn btn-primary" routerLink="/credit/new"><i class="bi bi-plus-circle"></i> Nouvelle demande</a>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (requests(); as list) {
+    @if (list.length === 0) {
+      <div class="alert alert-info">Vous n'avez encore déposé aucune demande.</div>
+    } @else {
+      <table class="table align-middle">
+        <thead>
+        <tr>
+          <th>Référence</th>
+          <th>Canal</th>
+          <th class="text-end">Montant</th>
+          <th class="text-end">Durée</th>
+          <th>Déposée le</th>
+          <th>Statut</th>
+          <th>Décision</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (r of list; track r.reference) {
+            <tr>
+              <td><code>{{ r.reference }}</code></td>
+              <td>
+                @if (r.channel === 'TELEGRAM') {
+                  <i class="bi bi-telegram"></i> Telegram
+                } @else {
+                  <i class="bi bi-window"></i> Angular
+                }
+              </td>
+              <td class="text-end">{{ r.amount | number: '1.2-2' }}</td>
+              <td class="text-end">{{ r.durationMonths }} mois</td>
+              <td>{{ r.createdAt | ldt: 'dd/MM/yyyy HH:mm' }}</td>
+              <td><span class="badge" [class]="badges[r.status]">{{ labels[r.status] }}</span></td>
+              <td>
+                @if (r.decidedAt) {
+                  {{ r.decidedAt | ldt: 'dd/MM/yyyy HH:mm' }}
+                  @if (r.decisionReason) {
+                    <div class="small text-muted">Motif : {{ r.decisionReason }}</div>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  } @else if (!error()) {
+    <div class="spinner-border" role="status"><span class="visually-hidden">Chargement...</span></div>
+  }
+
+  <h5 class="mt-4"><i class="bi bi-bell"></i> Notifications</h5>
+  @if (notifications.notifications().length === 0) {
+    <p class="text-muted">Aucune notification pour le moment. Vous serez prévenu dès qu'une décision est prise.</p>
+  } @else {
+    <ul class="list-group">
+      @for (n of notifications.notifications(); track n.eventId) {
+        <li class="list-group-item d-flex justify-content-between align-items-start"
+            [class.list-group-item-light]="n.readAt">
+          <div>
+            <div [class.fw-bold]="!n.readAt">{{ n.message }}</div>
+            <div class="small text-muted">
+              {{ n.createdAt | ldt }}
+              @if (n.deliveryCount > 1) {
+                · événement reçu {{ n.deliveryCount }} fois, une seule notification affichée
+              }
+            </div>
+          </div>
+          @if (!n.readAt) {
+            <button class="btn btn-sm btn-outline-secondary" type="button" (click)="notifications.dismiss(n)">
+              Marquer comme lue
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

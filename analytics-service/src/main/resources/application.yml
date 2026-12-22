@@ -1,0 +1,43 @@
+server:
+  port: 8060
+  error:
+    include-message: always
+
+spring:
+  web:
+    error:
+      include-message: always   # same setting under its Spring Boot 4 name
+  application:
+    name: analytics-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/ebank-realm
+          jwk-set-uri: http://localhost:8080/realms/ebank-realm/protocol/openid-connect/certs
+  kafka:
+    bootstrap-servers: localhost:9092
+    admin:
+      # Do not hold start-up for long when the broker is not running yet.
+      operation-timeout: 5s
+      close-timeout: 5s
+    streams:
+      application-id: analytics-service
+      state-dir: ${java.io.tmpdir}/kafka-streams-analytics
+      properties:
+        default.key.serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+        default.value.serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+        auto.offset.reset: earliest
+        # Flush aggregates every second so the dashboard follows the operations closely.
+        commit.interval.ms: 1000
+
+analytics:
+  # Size of the time windows ("par période") used to aggregate operations per account.
+  window-seconds: 60
+  # How long the windows are kept and can be queried.
+  retention-hours: 24
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

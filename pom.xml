@@ -21,6 +21,8 @@
         <module>discovery-service</module>
         <module>customer-service</module>
         <module>ebank-service</module>
+        <module>credit-service</module>
+        <module>analytics-service</module>
         <module>ebank-bot</module>
         <module>gateway-service</module>
     </modules>

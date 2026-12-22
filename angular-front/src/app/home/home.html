@@ -1,0 +1,74 @@
+<div class="container py-4">
+  <h3>Bonjour {{ auth.fullName() || auth.username() }}</h3>
+  <p class="text-muted">Vous êtes connecté avec Keycloak (OpenID Connect).</p>
+
+  @if (auth.isClient()) {
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-plus-circle"></i> Nouvelle demande</h5>
+            <p class="card-text">Déposez une demande de crédit en indiquant le montant et la durée.</p>
+            <a class="btn btn-primary" routerLink="/credit/new">Déposer une demande</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-list-check"></i> Mes demandes</h5>
+            <p class="card-text">Suivez vos demandes, qu'elles viennent d'Angular ou de Telegram.</p>
+            <a class="btn btn-outline-primary" routerLink="/credit/mine">Voir mes demandes</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-telegram"></i> Telegram</h5>
+            <p class="card-text">Associez votre compte Telegram pour déposer une demande depuis le chatbot.</p>
+            <a class="btn btn-outline-primary" routerLink="/telegram">Lier Telegram</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (auth.isConseiller()) {
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-inboxes"></i> Demandes de crédit</h5>
+            <p class="card-text">Consultez toutes les demandes et prenez une décision.</p>
+            <a class="btn btn-primary" routerLink="/advisor/credits">Traiter les demandes</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-speedometer2"></i> Tableau de bord</h5>
+            <p class="card-text">Demandes en attente, acceptées, refusées et délai moyen de décision.</p>
+            <a class="btn btn-outline-primary" routerLink="/advisor/dashboard">Ouvrir</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-activity"></i> Opérations temps réel</h5>
+            <p class="card-text">Indicateurs calculés par Kafka Streams au fil des opérations bancaires.</p>
+            <a class="btn btn-outline-primary" routerLink="/advisor/analytics">Ouvrir</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (!auth.isClient() && !auth.isConseiller()) {
+    <div class="alert alert-warning">
+      Votre compte n'a ni le rôle CLIENT ni le rôle CONSEILLER dans Keycloak.
+    </div>
+  }
+</div>
